@@ -1,0 +1,14 @@
+{
+  "name": "maktabati",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "db:create": "wrangler d1 create maktabati",
+    "db:migrate": "wrangler d1 migrations apply maktabati --remote"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}

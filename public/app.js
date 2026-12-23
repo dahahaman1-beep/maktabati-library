@@ -1,0 +1,22 @@
+const $=s=>document.querySelector(s);let books=[],members=[];
+async function api(path,opts={}){const r=await fetch('/api'+path,{...opts,headers:{'content-type':'application/json',...(opts.headers||{})}});let d={};try{d=await r.json()}catch{}if(!r.ok)throw Error(d.error||'تعذر تنفيذ العملية');return d}
+function msg(t){$('#notice').textContent=t;setTimeout(()=>$('#notice').textContent='',4500)}
+function formData(f){return Object.fromEntries(new FormData(f).entries())}
+async function start(){const me=await api('/me');if(me.authenticated){$('#login').classList.add('hidden');$('#app').classList.remove('hidden');$('#logout').classList.remove('hidden');await refresh()}else{$('#login').classList.remove('hidden')}}
+$('#loginForm').addEventListener('submit',async e=>{e.preventDefault();$('#loginMsg').textContent='';try{await api('/login',{method:'POST',body:JSON.stringify({password:$('#password').value})});$('#password').value='';await start()}catch(x){$('#loginMsg').textContent=x.message}});
+$('#logout').onclick=async()=>{await api('/logout',{method:'POST'});location.reload()};
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.querySelectorAll('.tab').forEach(x=>x.classList.add('hidden'));$('#'+b.dataset.tab).classList.remove('hidden')});
+async function refresh(){await Promise.all([loadStats(),loadBooks(),loadMembers(),loadLoans()])}
+async function loadStats(){const s=await api('/stats');$('#stats').innerHTML=[['إجمالي الكتب',s.books],['المنخرطون',s.members],['الإعارات',s.loans],['إعارات نشطة',s.active]].map(x=>`<div class="stat">${x[0]}<b>${x[1]}</b></div>`).join('')}
+async function loadBooks(){books=await api('/books?q='+encodeURIComponent($('#bookSearch').value||''));$('#bookList').innerHTML=books.map(b=>`<div class="item"><div><b>${esc(b.title)}</b><small>${esc(b.author)} — ${esc(b.category)} | المتاح: ${b.available_copies}/${b.total_copies}</small></div><button class="danger" onclick="delBook(${b.id})">حذف</button></div>`).join('')||'<p>لا توجد كتب بعد.</p>';$('#loanBook').innerHTML=books.filter(b=>b.available_copies>0).map(b=>`<option value="${b.id}">${esc(b.title)} (المتاح ${b.available_copies})</option>`).join('')}
+async function loadMembers(){members=await api('/members');$('#memberList').innerHTML=members.map(m=>`<div class="item"><div><b>${esc(m.full_name)}</b><small>${esc(m.phone)} | رقم الانخراط: ${esc(m.membership_no)}</small></div><button class="danger" onclick="delMember(${m.id})">حذف</button></div>`).join('')||'<p>لا يوجد منخرطون بعد.</p>';$('#loanMember').innerHTML=members.map(m=>`<option value="${m.id}">${esc(m.full_name)}</option>`).join('')}
+async function loadLoans(){const a=await api('/loans');$('#loanList').innerHTML=a.map(l=>`<div class="item"><div><b>${esc(l.book_title)}</b><small>${esc(l.member_name)} | من ${l.loan_date} إلى ${l.due_date} | ${l.returned_at?'تم الإرجاع: '+l.returned_at:'لم يُرجع بعد'}</small></div>${l.returned_at?'':`<button class="return" onclick="returnLoan(${l.id})">تسجيل الإرجاع</button>`}</div>`).join('')||'<p>لا توجد إعارات.</p>'}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+$('#bookForm').onsubmit=async e=>{e.preventDefault();try{await api('/books',{method:'POST',body:JSON.stringify(formData(e.target))});e.target.reset();await refresh();msg('تمت إضافة الكتاب.')}catch(x){msg(x.message)}};
+$('#memberForm').onsubmit=async e=>{e.preventDefault();try{await api('/members',{method:'POST',body:JSON.stringify(formData(e.target))});e.target.reset();await refresh();msg('تمت إضافة المنخرط.')}catch(x){msg(x.message)}};
+$('#loanForm').onsubmit=async e=>{e.preventDefault();try{await api('/loans',{method:'POST',body:JSON.stringify(formData(e.target))});await refresh();msg('تم تسجيل الإعارة.')}catch(x){msg(x.message)}};
+$('#bookSearch').oninput=()=>loadBooks();
+window.delBook=async id=>{if(confirm('هل تريد حذف هذا الكتاب؟'))try{await api('/books/'+id,{method:'DELETE'});await refresh()}catch(x){msg(x.message)}};
+window.delMember=async id=>{if(confirm('هل تريد حذف هذا المنخرط؟'))try{await api('/members/'+id,{method:'DELETE'});await refresh()}catch(x){msg(x.message)}};
+window.returnLoan=async id=>{try{await api('/loans/'+id+'/return',{method:'POST'});await refresh();msg('تم تسجيل الإرجاع.')}catch(x){msg(x.message)}};
+start().catch(e=>msg(e.message));

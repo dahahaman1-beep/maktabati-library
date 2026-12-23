@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>مكتبتي | المركز الترفيهي العلمي تهڨارت</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header><div><h1>مكتبتي</h1><p>منصة تسيير مكتبة المركز الترفيهي العلمي تهڨارت</p></div><button id="logout" class="hidden">تسجيل الخروج</button></header>
+<main>
+<section id="login" class="panel login"><h2>دخول الإدارة</h2><form id="loginForm"><label>كلمة مرور المدير<input id="password" type="password" required autocomplete="current-password"></label><button>دخول</button><p id="loginMsg" class="msg"></p></form></section>
+<section id="app" class="hidden">
+<div class="stats" id="stats"></div>
+<nav><button data-tab="books" class="active">الكتب</button><button data-tab="members">المنخرطون</button><button data-tab="loans">الإعارات</button></nav>
+<section id="books" class="panel tab"><h2>إدارة الكتب</h2><form id="bookForm" class="formgrid"><input name="title" placeholder="عنوان الكتاب" required><input name="author" placeholder="المؤلف"><input name="category" placeholder="التصنيف"><input name="isbn" placeholder="رقم ISBN"><input name="total_copies" type="number" min="1" value="1" placeholder="عدد النسخ"><button>إضافة كتاب</button></form><input id="bookSearch" placeholder="ابحث عن كتاب..."><div id="bookList"></div></section>
+<section id="members" class="panel tab hidden"><h2>إدارة المنخرطين</h2><form id="memberForm" class="formgrid"><input name="full_name" placeholder="الاسم الكامل" required><input name="phone" placeholder="رقم الهاتف"><input name="membership_no" placeholder="رقم الانخراط"><button>إضافة منخرط</button></form><div id="memberList"></div></section>
+<section id="loans" class="panel tab hidden"><h2>إعارة كتاب</h2><form id="loanForm" class="formgrid"><select name="book_id" id="loanBook" required></select><select name="member_id" id="loanMember" required></select><label>تاريخ الإعارة<input name="loan_date" type="date" required></label><label>تاريخ الإرجاع المتوقع<input name="due_date" type="date" required></label><button>تسجيل الإعارة</button></form><h3>سجل الإعارات</h3><div id="loanList"></div></section>
+<p id="notice" class="msg"></p>
+</section>
+</main><footer>© مكتبتي — المركز الترفيهي العلمي تهڨارت</footer>
+<script src="/app.js"></script>
+</body></html>
