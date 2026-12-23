@@ -1,4 +1,4 @@
-name = "maktabati"
+name = "maktabati-library"
 main = "src/worker.js"
 compatibility_date = "2026-12-23"
 
@@ -10,5 +10,5 @@ run_worker_first = ["/api/*"]
 [[d1_databases]]
 binding = "DB"
 database_name = "maktabati"
-database_id = "PASTE_YOUR_D1_DATABASE_ID_HERE"
+database_id = "eefe7d30-052e-443b-9148-80404596b3ee"
 migrations_dir = "migrations"
